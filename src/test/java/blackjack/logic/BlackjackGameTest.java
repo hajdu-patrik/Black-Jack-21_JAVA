@@ -18,16 +18,17 @@ class BlackjackGameTest {
     void testGameInitialization() {
         BlackjackGame game = new BlackjackGame("Gamer", 1);
         
-        assertEquals(4, game.getPlayer().getHand().size() + game.getDealer().getHand().size(), "Four cards must be dealt initially.");
         assertEquals(1, game.getNumberOfDecks(), "The number of decks should be 1.");
 
         if (game.getPlayer().getScore() == 21) {
+            // A dealt 21 ends the player's turn: the dealer draws and the game is decided at once.
             assertFalse(game.isPlayerTurn(), "If player is dealt a Blackjack (21), turn should pass automatically.");
+            assertTrue(game.isGameOver(), "A dealt Blackjack (21) should decide the game at once.");
         } else {
+            assertEquals(4, game.getPlayer().getHand().size() + game.getDealer().getHand().size(), "Four cards must be dealt initially.");
             assertTrue(game.isPlayerTurn(), "The game should start with the player's turn (if score < 21).");
+            assertFalse(game.isGameOver(), "The game should not be over initially.");
         }
-
-        assertFalse(game.isGameOver(), "The game should not be over initially (unless dealer also has blackjack).");
     }
     
     /**
