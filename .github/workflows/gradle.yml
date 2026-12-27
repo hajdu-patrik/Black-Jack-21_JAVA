@@ -17,7 +17,12 @@ jobs:
       fail-fast: false
       matrix:
         # Testing on Linux, Windows, and Mac
-        os: [ ubuntu-latest, windows-latest, macos-latest ]
+        # The owner's own pushes and pull requests run on the owner's machine while it is on (it keeps the variable LOCAL_RUNNER a few
+        # minutes ahead of the clock); anything else, forks and re-runs included, runs on GitHub's runner.
+        os:
+          - "${{ github.run_attempt == 1 && github.actor == github.repository_owner && (github.event_name == 'push' && github.event.repository.pushed_at < fromJSON(vars.LOCAL_RUNNER || '{}').unix || github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.updated_at < fromJSON(vars.LOCAL_RUNNER || '{}').iso) && 'razerblade16-local' || 'ubuntu-latest' }}"
+          - windows-latest
+          - macos-latest
 
     steps:
     # 1. Download code (v7 is the correct version!)
